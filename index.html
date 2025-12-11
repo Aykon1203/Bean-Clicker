@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <link rel="stylesheet" href="css/style.css?v=7.0&t=1726534000">
+    <style>
+        /* Fallback CSS in case external CSS fails to load */
+        * { box-sizing: border-box; }
+        body { font-family: Verdana, Geneva, Tahoma, sans-serif; background-image: url(images/blue_bg.jpg); background-size: cover; margin: 0; padding: 1rem; color: white; min-height: 100vh; }
+        h1 { text-align: center; margin-bottom: 2rem; font-size: clamp(1.5rem, 5vw, 3rem); }
+        .game-container { display: grid; grid-template-columns: 1fr; gap: 2rem; max-width: 1400px; margin: 0 auto; }
+        .section-title { text-align: center; margin-bottom: 1rem; font-size: clamp(1rem, 3vw, 1.5rem); }
+        .click-section { display: flex; flex-direction: column; align-items: center; padding: 1rem; }
+        #clickerBean { background-color: transparent; border: none; cursor: pointer; padding: 0; margin: 0; touch-action: manipulation; user-select: none; }
+        #clickerBeanImg { width: 100%; height: auto; max-width: 300px; min-width: 150px; transition: transform 0.1s ease; }
+        #clickerBean:active #clickerBeanImg { transform: scale(0.95); }
+        .stats-section { text-align: center; padding: 1rem; }
+        .stats-section h1 { font-size: clamp(1.5rem, 6vw, 3rem); margin: 0.5rem 0; }
+        .upgrades-section { padding: 1rem; }
+        .upgrade-container { display: flex; flex-direction: column; gap: 1rem; }
+        .upgradeButton { width: 100%; min-height: 60px; background-color: #4CAF50; border: none; cursor: pointer; font-size: clamp(0.8rem, 2.5vw, 1rem); padding: 0.75rem; border-radius: 8px; color: white; font-weight: bold; }
+        .upgradeCaption { font-size: clamp(0.7rem, 2vw, 0.9rem); margin: 0.25rem 0 0 0; text-align: center; }
+        @media screen and (min-width: 768px) { .game-container { grid-template-columns: 1fr 1fr; grid-template-areas: "click stats" "upgrades upgrades"; } .click-section { grid-area: click; } .stats-section { grid-area: stats; } .upgrades-section { grid-area: upgrades; } .upgrade-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); } }
+        @media screen and (min-width: 1024px) { .game-container { grid-template-columns: 1fr auto 1fr; grid-template-areas: "click stats upgrades"; align-items: start; min-height: 600px; } .click-section { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 600px; } .stats-section { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 600px; position: relative; } .stats-section .section-title { position: absolute; top: 0; left: 50%; transform: translateX(-50%); text-align: center; } .stats-section .stats-content { display: flex; flex-direction: column; align-items: center; justify-content: center; } .stats-section h1, .stats-section h4 { text-align: center; width: 100%; } .upgrades-section { display: flex; flex-direction: column; min-height: 600px; } .upgrade-container { display: flex; flex-direction: column; max-width: 400px; margin: 0 auto; } #clickerBeanImg { max-width: 450px; min-width: 300px; } }
+        @media screen and (min-width: 1400px) { #clickerBeanImg { max-width: 500px; min-width: 350px; } }
+        @media screen and (min-width: 1800px) { #clickerBeanImg { max-width: 600px; min-width: 400px; } }
+    </style>
+    <link rel="shortcut icon" href="images/ClickerBean.png" type="image/x-icon">
+    <title>Bean Clicker</title>
+</head>
+<body>
+    <h1>Bean Clicker</h1>
+    
+    <div class="game-container">
+        <!-- Click Section -->
+        <div class="click-section">
+            <h2 class="section-title">Click me!</h2>
+            <button id="clickerBean">
+                <img src="images/ClickerBean.png" alt="BeanIcon" id="clickerBeanImg" class="clickerBean" draggable="false">
+            </button>
+        </div>
+
+        <!-- Stats Section -->
+        <div class="stats-section">
+            <h2 class="section-title">Amount of beans</h2>
+            <div class="stats-content">
+                <h1><div id="beans"></div></h1>
+                <h4><div id="interestOfBeanBankAlert"></div></h4>
+            </div>
+        </div>
+
+        <!-- Upgrades Section -->
+        <div class="upgrades-section">
+            <h2 class="section-title">Upgrades</h2>
+            <div class="upgrade-container">
+                <button class="upgradeButton" id="double_click">Double click (Cost: 10 beans)</button>
+                <p class="upgradeCaption">Double your amount of beans earned per click<br><span id="beansPerClickCount">One click = 1 bean</span></p>
+                
+                <button class="upgradeButton" id="extraHand">Extra hand (Cost: 50 beans)</button>
+                <p class="upgradeCaption">Gain one bean each second <br><span id="currentAmountOfHands">Current amount of hands: 0</span></p>
+                
+                <button class="upgradeButton" id="critHit">Critical Hit (Cost: 1500 beans)</button>
+                <p class="upgradeCaption">Increase the chances of a critical hit<br><span id="currentChanceOfCritHit">Current chance of a critical hit: 0%</span></p>
+                
+                <button class="upgradeButton" id="beanBank">Bean Bank (Cost: 500 <img src="images/ClickerBean.png">)</button>
+                <p class="upgradeCaption">Increases the percentage of interest you get each minute<br><span id="currentPercentageOfInterest">Current percentage of interest: 0%</span></p>
+                
+                <button class="upgradeButton" id="goldenBean">Golden Bean (Cost: 10000)</button>
+                <p class="upgradeCaption">Increases the chances of a Golden Bean spawning<br><span id="currentChanceOfGoldenBean">Current chance of a Golden Bean spawning: 0%</span></p>
+            </div>
+        </div>
+    </div>
+    <script type="module" src="js/index.js"></script>
+</body>
+</html>
